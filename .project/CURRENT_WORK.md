@@ -1,68 +1,70 @@
 # Current Work
 
-**Last Updated**: 2026-02-16
+**Last Updated**: 2026-02-25
 
 ---
 
 ## Active Work
 
+### Workflow Cycle Optimization (branch: `workflow-optimization`)
+- **Status:** Implementation complete, not yet committed or PR'd
+- **What:** Streamlined 5-phase workflow (spec → design → plan → implement → audit) into 3-phase core cycle (spec → plan → implement) with tiered orchestrator
+- **Changes:**
+  - `_my_plan.md` — full rewrite as merged design+plan command (392 lines)
+  - `_my_cycle.md` — new orchestrator meta-command with quick/standard/complex tiers (265 lines)
+  - `_my_implement.md` — added per-phase audit + code quality gate
+  - `_my_audit_implementation.md` — reframed as lightweight final verification
+  - `_my_spec.md` — TL;DR section, given/when/then acceptance criteria
+  - `workflow-accountability.md` + `docs/working-with-claude.md` — updated references
+- **Project docs:** spec, design, plan all in `.project/active/workflow-optimization/`
+- **Next steps:** Commit, PR to fork, iterate if needed, PR to upstream
+
 ### Production Codebase Guide (branch: `production-guide`)
-- **Status:** Pushed to `dkroshow/agentic-project-init`, iterating before PR to upstream
-- **What:** Two new files:
-  - `docs/guide.md` (~475 lines) -- comprehensive guide covering essential vs situational vs redundant commands, vanilla-vs-command comparisons, workflow decision tree, best practices
-  - `claude-pack/rules/workflow-accountability.md` -- auto-loaded rule that nudges Claude to enforce process (specs before implementation, plan checkboxes, suggest audit/wrap-up)
-- **Key decisions from collaborator feedback:**
-  - `/_my_audit_implementation` is the practical post-implementation check; `/_my_code_review` is heavyweight/rarely used
-  - `/_my_concept` is specifically for Ralph Loop input, not general use
-  - `/_my_review_design` catches real mistakes, moved from redundant to situational
-  - Ad hoc requirements/user story docs are encouraged (in `.project/` or repo root)
-- **Next steps:** Iterate on guide content, then PR to upstream
+- **Status:** Merged to upstream via PR #11
+- **What:** `docs/guide.md` + `claude-pack/rules/workflow-accountability.md`
+- **Note:** `workflow-accountability.md` was further updated in the workflow-optimization work above
 
 ---
 
 ## Recently Completed
 
+### 2026-02-25: Workflow Cycle Optimization (branch: `workflow-optimization`)
+- Spec'd, designed, planned, and implemented full workflow optimization
+- 6 files modified, 1 new file created across 4 implementation phases
+- All plan checkboxes complete, all completion notes written
+
 ### 2026-02-11: Security Analyzer (branch: `security-analyzer`)
 - Two scripts in `claude-pack/hooks/` for transcript security analysis
 - All 6 checks pass against real data (943 transcripts, 14.6K findings)
-- Not yet PR'd -- iteration-ready on branch
+- Not yet PR'd — iteration-ready on branch
 
 ### 2026-02-07: Session context boot sequence (PRs #4, #5, #6)
-- Added `/_my_wrap_up` command — end-of-session context persistence
-- Added `context-loading.md` rule — auto-loaded rule that tells Claude to read CURRENT_WORK.md before starting non-trivial work
-- Added "Session Start" section to `claude-md-checklist.md`
-- Added `docs/working-with-claude.md` — practical guide for working with the toolkit
-- Fixed concurrent session bug — wrap-up now uses conversation context as primary source, git as cross-validation
-- Split original PR #3 into #4 (guide doc) + #5 (boot sequence feature) + #6 (concurrent fix)
-- All merged to upstream `rwestwood89/agentic-project-init`
+- `/_my_wrap_up`, `context-loading.md` rule, `docs/working-with-claude.md`
+- All merged to upstream
 
-### 2025-12-30: codebase-organization
-- Established `claude-pack/` and `project-pack/` structure
-- Set up symlinks for development workflow
-
-### 2025-12-30: init-project.sh improvements
-- Added `.project/` merge strategy for existing projects
-- Added CLAUDE.md check with `/init` suggestion
+### 2025-12-30: codebase-organization + init-project.sh improvements
 
 ---
 
 ## Up Next
 
-1. Finalize production guide and PR to upstream
+1. Commit and PR workflow-optimization to fork, then upstream
 2. Iterate on security-analyzer: tune rules, reduce false positives, PR when ready
-3. Consider whether EPIC-002 (migrate commands from artifacts) is still relevant or superseded
+3. Consider memory-architecture implementation (design at `.project/active/memory-architecture/design.md`)
 
 ---
 
 ## Session Notes
 
+### 2026-02-25
+- Implemented all 4 phases of workflow-optimization in one session
+- Key deviations: REFLECT checklist is 12 items in 3 groups (not flat 10), _my_cycle is 265 lines (well under 400 target), Code Quality Gate placed before Per-Phase Audit (logical ordering)
+- `_my_cycle` now appears in skills list immediately after creation (symlinks work)
+
 ### 2026-02-16
 - Wrote production codebase guide with collaborator feedback loop
 - Created workflow-accountability rule for auto-loaded process enforcement
-- Cherry-picked guide commit from security-analyzer to clean production-guide branch
-- Accidentally pushed security-analyzer to remote, deleted it, pushed production-guide instead
 
 ### 2026-02-07
-- Reviewed PR as upstream maintainer, identified `working-with-claude.md` scope issue
-- Concurrent session safety: git log can't distinguish which session made which commits — conversation context is the right source of truth
+- Concurrent session safety: git log can't distinguish sessions — conversation context is source of truth
 - PR splitting workflow: create base branch from main, cherry-pick feature changes on top
