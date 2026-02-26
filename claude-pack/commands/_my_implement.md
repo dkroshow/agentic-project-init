@@ -1,7 +1,7 @@
 # Implement Command
 
 **Purpose:** Execute approved implementation plan with understanding and validation
-**Input:** `.project/active/{feature-name}/plan.md` (plus design.md, spec.md)
+**Input:** `.project/active/{feature-name}/plan.md` (plus spec.md)
 **Output:** Code changes, updated plan with progress
 
 ## Overview
@@ -23,17 +23,20 @@ When invoked:
 
 **This stage is MANDATORY. Do not skip to implementation.**
 
-1. **Read Design Document**: `.project/active/{feature-name}/design.md` FULLY
-   - Understand the architecture and component relationships
-   - Understand WHY decisions were made (check Design Decisions section)
-   - Note the integration points and patterns to follow
+1. **Read Plan Document**: `.project/active/{feature-name}/plan.md` FULLY
+   - Understand the architecture and component relationships (Technical Design section)
+   - Understand WHY decisions were made (Design Decisions section)
+   - Note the integration points and patterns to follow (Research Findings section)
+   - Review the Implementation Strategy (phasing, test approach, validation)
 
 2. **Read Spec Document**: `.project/active/{feature-name}/spec.md` FULLY
    - Understand the business goals and success criteria
    - Note all requirements (distinguish user-provided vs inferred)
-   - Understand acceptance criteria
+   - Understand acceptance criteria (AC-N identifiers for traceability)
 
-3. **Offer Codebase Exploration**:
+3. **Legacy fallback**: If `.project/active/{feature-name}/design.md` exists separately, read it too — older features may have separate design and plan documents.
+
+4. **Offer Codebase Exploration**:
    ```
    Before I begin implementing, would you like me to explore any parts of
    the codebase to deepen my understanding?
@@ -93,12 +96,25 @@ When invoked:
 
 ### Stage 3: Phase Completion & Validation
 
-1. **Run Automated Verification**:
-   - Run tests per CLAUDE.md and project conventions
-   - Run linting/quality checks per project conventions
-   - Verify integration with existing code
+1. **Code Quality Gate**:
+   Run per CLAUDE.md and project conventions:
+   - Test suite — all tests pass, no regressions
+   - Linting — no violations
+   - Type checking — no type errors (if applicable)
+   - Formatting — clean
 
-2. **MANDATORY: Update Plan Document**:
+   If issues are found:
+   - **Low-risk** (formatting, unused imports): fix directly
+   - **Medium/high-risk** (test failures in business logic, interface changes): flag to user before proceeding
+
+2. **Per-Phase Audit** — ask yourself these three questions:
+   - **Completion Accuracy**: Are all items from this phase completed as specified? Any placeholder code, TODOs, or partial implementations?
+   - **Deviation Justification**: For any deviations from the plan, are they reasonable? Document the rationale.
+   - **Test Coverage**: What's tested? What's mocked? What gaps exist that need manual verification?
+
+   If audit reveals issues: STOP and present to user before moving to next phase.
+
+3. **MANDATORY: Update Plan Document**:
    Add to plan under "Implementation Notes":
    ```markdown
    ### Phase [N] Completion
@@ -108,19 +124,21 @@ When invoked:
    - Modified `path/to/existing.ext:45` to add parameter
    - Added tests in `tests/test_feature.ext`
 
+   **Per-Phase Audit:**
+   - Completion Accuracy: [All items complete? Placeholders?]
+   - Deviations: [What changed from plan and why]
+   - Test Coverage: [What's tested, what needs manual verification]
+
    **Issues Encountered:**
    - [Issue and how it was resolved]
-
-   **Deviations from Plan:**
-   - [What changed and why]
    ```
 
-3. **MANDATORY: Synchronize Status**:
+4. **MANDATORY: Synchronize Status**:
    - Mark spec status: "Implementation In Progress" or "Complete"
    - Update epic if relevant
    - Update CURRENT_WORK.md if it exists
 
-4. **Checkpoint with User** if failures or deviations
+5. **Checkpoint with User** if failures, audit issues, or deviations
 
 ## Guidelines
 
@@ -145,7 +163,7 @@ When invoked:
 ### UNDERSTANDING (CRITICAL - BL-001)
 **NEVER:**
 - Blindly follow the plan without understanding rationale
-- Implement without reading design.md and spec.md
+- Implement without reading plan.md and spec.md
 - Skip the codebase exploration offer
 
 **ALWAYS:**
@@ -159,7 +177,7 @@ When invoked:
 - Add detailed implementation notes to plan
 - Document deviations, issues, solutions
 - Update TodoWrite list
-- Update status in linked spec/_my_design/epic
+- Update status in linked spec/plan/epic
 
 **FAILURE TO TRACK IS UNACCEPTABLE**
 
@@ -179,7 +197,7 @@ When invoked:
 ---
 
 **Related Commands:**
-- Before implement: `/_my_design` then `/_my_plan`
-- After implement: Manual verification; quality checks; `/_my_project_manage` to complete
+- Before implement: `/_my_plan` (merged design + plan)
+- After implement: `/_my_audit_implementation` for final verification; `/_my_project_manage` to complete
 
-**Last Updated**: 2025-12-31
+**Last Updated**: 2026-02-25

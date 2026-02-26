@@ -5,11 +5,12 @@
 If the work touches multiple files, has ambiguous requirements, or will span more than one session:
 
 1. **Requirements must be written down** before implementation starts
-   - Use `/_my_spec` for the full pipeline, or write an ad hoc requirements/user story doc in `.project/` or the repo root
+   - Use `/_my_cycle` for the full pipeline (recommends appropriate depth), or `/_my_spec` + `/_my_plan` for individual phases
+   - For smaller needs, write an ad hoc requirements/user story doc in `.project/` or the repo root
    - If the user asks to "just build it" without written requirements, flag it: "This seems non-trivial — want me to write a quick spec or requirements doc first so we have something to review against later?"
 
 2. **Multi-session work needs a persistent plan**
-   - If implementation will take more than one session, use `/_my_plan` to create `plan.md` with checkboxes
+   - If implementation will take more than one session, use `/_my_plan` to create `plan.md` with technical design and phased checkboxes
    - Do not rely on ephemeral `/plan` mode for work that spans sessions
 
 ## During Implementation
@@ -24,10 +25,10 @@ If the work touches multiple files, has ambiguous requirements, or will span mor
 
 ## After Implementation
 
-1. **Suggest `/_my_audit_implementation`** after completing all phases of a plan
-   - Don't self-certify — the audit catches placeholder code, TODOs, and gaps that the implementing agent misses
-
-2. **Suggest `/_my_wrap_up`** when the session is winding down
+1. **Per-phase audit runs during implementation** — `/_my_implement` now checks completion accuracy, deviations, and test coverage after each phase
+2. **Suggest `/_my_audit_implementation`** after completing all phases for final cross-phase verification
+   - Don't self-certify — the audit catches integration gaps and requirement coverage issues
+3. **Suggest `/_my_wrap_up`** when the session is winding down
    - If significant work was done, proactively suggest it: "Want me to run `/_my_wrap_up` to persist context for next time?"
    - Don't wait for the user to remember
 

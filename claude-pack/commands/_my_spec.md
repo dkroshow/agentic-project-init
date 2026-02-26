@@ -133,6 +133,11 @@ Use standard definitions throughout:
 
    ---
 
+   ## TL;DR
+   [5-10 lines summarizing: what problem this solves, what we're building, key constraints]
+
+   ---
+
    ## Business Goals
 
    ### Why This Matters
@@ -194,8 +199,8 @@ Use standard definitions throughout:
    ## Acceptance Criteria
 
    ### Core Functionality
-   - [ ] [Acceptance criterion tied to FR-1]
-   - [ ] [Acceptance criterion tied to FR-2]
+   - [ ] **AC-1** (FR-1): **Given** [precondition], **when** [action], **then** [expected result]
+   - [ ] **AC-2** (FR-2): **Given** [precondition], **when** [action], **then** [expected result]
 
    ### Quality & Integration
    - [ ] Existing tests continue to pass
@@ -206,12 +211,12 @@ Use standard definitions throughout:
    ## Related Artifacts
 
    - **Research:** `.project/research/{file}.md` (if exists)
-   - **Design:** `.project/active/{feature-name}/design.md` (to be created)
+   - **Plan:** `.project/active/{feature-name}/plan.md` (to be created)
    - **Epic:** `.project/backlog/BACKLOG.md` (if related)
 
    ---
 
-   **Next Steps:** After approval, proceed to `/_my_design`
+   **Next Steps:** After approval, proceed to `/_my_plan`
    ```
 
 5. **Internal Review**
@@ -250,6 +255,6 @@ Use standard definitions throughout:
 
 **Related Commands:**
 - Before spec: `/_my_research` for exploration
-- After spec: `/_my_design` for technical design
+- After spec: `/_my_plan` for technical design and implementation planning
 
-**Last Updated**: 2025-12-31
+**Last Updated**: 2026-02-25

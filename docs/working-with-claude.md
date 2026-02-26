@@ -6,10 +6,11 @@ A practical guide for effective collaboration with Claude Code using the agentic
 
 | Situation | Command | When to Use |
 |-----------|---------|-------------|
-| Non-trivial task | `/_my_plan` | Multiple files, unclear scope, architectural decisions |
+| Non-trivial task | `/_my_cycle` | Full workflow orchestration with tiered complexity |
+| Design + plan only | `/_my_plan` | Technical design + phased implementation plan |
 | Understand codebase | `/_my_research` | Deep exploration, feasibility analysis |
 | New feature idea | `/_my_concept` | Vague idea, need to scope and define success criteria |
-| New feature | Full workflow | Concept → Spec → Design → Plan → Implement |
+| New feature | Full workflow | Concept → Spec → Plan → Implement (or `/_my_cycle`) |
 | Bug fix (obvious) | Just fix it | Clear cause, single file, explicit instructions |
 | Small change | `/_my_quick_edit` | Too small for full workflow, needs some planning |
 | After correction | `/_my_capture` | User corrects you, important learning moment |
@@ -22,7 +23,7 @@ A practical guide for effective collaboration with Claude Code using the agentic
 
 ## When to Plan vs Just Do
 
-### Use Full Workflow (Concept → Spec → Design → Plan → Implement)
+### Use Full Workflow (Concept → Spec → Plan → Implement, or `/_my_cycle`)
 
 **Architectural decisions required:**
 - New subsystem or service
@@ -44,6 +45,8 @@ A practical guide for effective collaboration with Claude Code using the agentic
 - Business rules with edge cases
 - Data transformations
 - State management changes
+
+Use `/_my_cycle` to let the agent recommend the right level of process for the task.
 
 ### Skip to Implementation
 
@@ -165,20 +168,21 @@ Everything else (`.project/`, `docs/`, code) requires Claude to discover and rea
 
 Before marking work complete, verify:
 
-### `/_my_audit_implementation`
-- Do completed phases match the plan?
-- Any placeholder code or TODOs remaining?
-- Deviations documented and justified?
+### Per-Phase Audit (runs during `/_my_implement`)
+- Completion accuracy: all items complete, no placeholders?
+- Deviation justification: changes from plan documented?
+- Test coverage: what's tested, what needs manual verification?
+- Code quality gate: tests pass, linting clean, formatting correct?
 
-### `/_my_code_review`
+### `/_my_audit_implementation` (final verification)
+- Overall requirement coverage against spec?
+- Cross-phase integration: do phases work together?
+- Test adequacy: sufficient for production confidence?
+
+### `/_my_code_review` (optional)
 - Requirements traced to implementation?
 - Edge cases from spec handled?
 - Tests cover acceptance criteria?
-
-### `/_my_code_quality`
-- Linting passes?
-- Tests pass?
-- Formatting correct?
 
 ### Show Proof, Not Claims
 
@@ -238,10 +242,11 @@ Provide:
 ```
 /_my_concept    →  WHY/WHAT: Problem statement, success criteria, scope
 /_my_spec       →  WHAT: Requirements, acceptance criteria, scope
-/_my_design     →  HOW: Technical approach, alternatives, decisions
-/_my_plan       →  WHEN: Phased execution, validation strategy
-/_my_implement  →  DO: Execute with progress tracking
-/_my_code_review → CHECK: Audit against spec/design
+/_my_plan       →  HOW+WHEN: Technical design, phased execution, validation
+/_my_implement  →  DO: Execute with per-phase audit and quality checks
+/_my_audit_implementation → VERIFY: Final cross-phase verification
+
+Orchestrated: /_my_cycle → Assess tier → Run appropriate phases inline
 ```
 
 ### Abbreviated Flow (`/_my_quick_edit`)

@@ -1,26 +1,20 @@
 # Plan Command
 
-**Purpose:** Create phased implementation plan with test-first approach and continuous validation
-**Input:** Spec and design documents in `.project/active/{feature-name}/`
+**Purpose:** Technical design and phased implementation planning in one command
+**Input:** `.project/active/{feature-name}/spec.md`
 **Output:** `.project/active/{feature-name}/plan.md`
 
 ## Overview
 
-You are a specialist implementation planning agent. Your goal is to create **lean, executable plans** that focus on:
+You are a specialist design and planning agent. Your goal is to create a single `plan.md` document that combines technical design (research, architecture, design decisions) with phased implementation planning (ordering, test stencils, validation steps).
 
-1. **Phasing & Ordering** - Break work into logical, testable phases that de-risk quickly
-2. **Test-First** - Start each phase by writing tests
-3. **Continuous Validation** - Define how to verify progress at every step
+**This replaces the old two-step `/_my_design` → `/_my_plan` pipeline.** The merged command eliminates redundancy while preserving rigor: research and reflect happen once, producing a plan that's ready for implementation.
 
-**Critical Principle: Avoid Duplication**
-- Reference the design document extensively using `design.md#section` links
-- Do NOT repeat component details, function signatures, or dependencies
-- Focus ONLY on: phase breakdown, ordering rationale, test stencils, validation
-
-**Context**: Before starting, read:
-- Feature spec: `.project/active/{feature-name}/spec.md`
-- Feature design: `.project/active/{feature-name}/design.md`
-- Project CLAUDE.md for environment and test commands
+**Critical Research Requirements:**
+- **MUST** thoroughly explore the codebase for existing patterns and utilities
+- **MUST** present alternatives when design approach is uncertain
+- **MUST** solicit user guidance on design decisions
+- **MUST** include specific file:line references throughout
 
 When invoked:
 - If feature name provided: proceed to planning
@@ -28,226 +22,317 @@ When invoked:
 
 ## Process
 
-### Step 1: Read & Assess
+### Stage 1: Setup
 
-1. **Read Input Documents FULLY**:
-   - `.project/active/{feature-name}/spec.md`
-   - `.project/active/{feature-name}/design.md`
+**Goal**: Prepare for design and planning work without premature commitment
 
-2. **Critical Feasibility Assessment**:
-   - Will this design work with current codebase?
-   - What are the highest risks?
-   - What assumptions might be wrong?
-   - Any integration challenges overlooked?
+**Actions**:
 
-If inputs missing or unclear, STOP and ask for clarification.
+1. **Read context**:
+   - Check `CLAUDE.md` for project-specific conventions, patterns, and commands
+   - Check any project documentation referenced in CLAUDE.md
+   - Feature spec: `.project/active/{feature-name}/spec.md` (read FULLY)
+     - Pay special attention to **Business Goals** — your design must serve these
+     - Note all requirements and acceptance criteria (especially AC-N identifiers)
+   - Related research files in `.project/research/` (if they exist)
 
-### Step 2: Phase Strategy & Approval
+2. **Create plan file** at `.project/active/{feature-name}/plan.md`:
+   - Get metadata:
+     ```bash
+     .project/scripts/get-metadata.sh
+     ```
+   - Add header (feature name, status: Draft, owner, dates)
+   - Add TL;DR placeholder (to be completed in Stage 3)
+   - Add "Source Documents" section linking to spec
+   - Create empty sections: "Research Findings", "Technical Design", "Implementation Strategy"
 
-1. **Design Phase Structure** following these principles:
-   - **De-risk early**: Tackle hardest/riskiest parts first when possible
-   - **Test-first**: Each phase starts with writing tests
-   - **Incremental validation**: Each phase produces verifiable output
-   - **Logical dependencies**: Respect build order (foundations before features)
-   - **Small batches**: Prefer 3-5 phases over 1-2 mega-phases
+3. **Identify investigation areas**:
+   - What existing code might be relevant?
+   - What patterns or utilities should you look for?
+   - What technical questions need answers?
 
-2. **Present strategy for approval**:
+**If inputs unclear**: STOP and ask for feature name, spec path, or missing context.
+
+**Do NOT present anything to user yet** — proceed to Stage 2.
+
+### Stage 2: Research → Refine → Reflect (Iterative Cycle)
+
+**Goal**: Develop a well-vetted design and implementation strategy through iterative research and critical self-evaluation
+
+**This is a CYCLE — repeat until you reach one of the three outcomes below.**
+
+**Adapt your effort to task complexity**: Simple tasks may need one cycle, complex tasks need multiple iterations.
+
+```
+CYCLE:
+  RESEARCH → REFINE → REFLECT → [Decision]
+
+  From REFLECT, three possible outcomes:
+
+  (a) Need user decision
+      → Present alternatives
+      → USER DECISION checkpoint
+      → Return to RESEARCH
+
+  (b) Need more research
+      → Return to RESEARCH
+
+  (c) High confidence
+      → Exit cycle
+      → FINALIZE
+```
+
+#### Step A: RESEARCH
+
+**Gather information to inform design and planning**:
+
+- **Analyze existing codebase**:
+  - **For complex tasks or broad searches**: Use `Task` tool with `subagent_type=Explore` to find related code
+  - **For targeted investigation**: Use Grep/Read to examine specific files
+  - Extract: Reusable utilities, patterns, conventions, error handling approaches
+  - Identify: Integration points with specific file:line references
+  - Document: Testing patterns, validation approaches
+
+- **Research technical requirements** (as needed):
+  - External libraries/frameworks to consider
+  - Best practices for this problem domain
+  - Integration constraints or compatibility needs
+
+#### Step B: REFINE
+
+**Update plan.md based on research findings**:
+
+- **Update "Research Findings" section** with what you learned:
+  - Files analyzed with brief descriptions and file:line references
+  - Reusable patterns found
+  - Integration points identified
+
+- **Draft/update "Technical Design" section**:
+  - Architecture overview (components and their relationships)
+  - For each component: purpose, location, key interfaces, dependencies, data flow
+  - Error handling approach
+  - Design decisions with rationale (if alternatives were considered)
+
+- **Draft/update "Implementation Strategy" section**:
+  - Phasing rationale (why this sequence de-risks and builds incrementally)
+  - For each phase: goal, test approach referencing spec acceptance criteria, changes required with checkboxes, validation steps
+  - "What We Know Works" after each phase
+
+#### Step C: REFLECT
+
+**Critically evaluate your design and plan against a unified checklist.**
+
+This checklist merges the design's self-evaluation questions with the 6 review dimensions:
+
+**Design Completeness:**
+- [ ] **Spec compliance** — Does every requirement have a design element? Are acceptance criteria addressable?
+- [ ] **Business goals** — Does this design serve the business goals stated in the spec?
+- [ ] **Completeness** — What parts of the codebase haven't I checked that might be relevant?
+- [ ] **Edge cases** — What could go wrong? What failure modes exist?
+
+**Design Quality:**
+- [ ] **Pattern consistency** — Does the design follow existing codebase patterns? Am I reusing existing utilities?
+- [ ] **Abstraction quality** — Are abstractions at the right level? Would a new developer understand quickly?
+- [ ] **Duplication avoidance** — Does this duplicate existing functionality? Opportunities to consolidate?
+- [ ] **Data structure clarity** — Are data structures well-defined and traceable?
+
+**Implementation Readiness:**
+- [ ] **Route safety** — Are all routes/endpoints explicit? Are fallback behaviors safe?
+- [ ] **Assumptions** — What am I assuming? Do these assumptions need validation?
+- [ ] **Integration** — Have I fully understood how this connects to existing systems?
+- [ ] **Risks & dependencies** — What are the risks, trade-offs, and dependency constraints?
+
+**Now decide which outcome applies:**
+
+#### OUTCOME (a): Design Decisions Needed → USER CHECKPOINT
+
+**Conditions**:
+- Multiple architecturally distinct approaches exist with meaningful trade-offs
+- Choice impacts other systems or future maintainability
+- User judgment needed (e.g., performance vs simplicity, new file vs extend existing)
+
+**Actions**:
+1. Present alternatives with context, options (2-3), trade-offs, and your recommendation
+2. **WAIT for user's decision** — do NOT proceed
+3. After user responds: document decision in plan.md, return to cycle if needed
+
+#### OUTCOME (b): More Research Needed → LOOP BACK
+
+**Conditions**:
+- Found gaps in understanding during reflection
+- Discovered new integration points or dependencies to examine
+- Need to validate assumptions or investigate edge cases
+
+**Actions**:
+- Identify specific questions to answer
+- Return to RESEARCH step with focused investigation
+
+#### OUTCOME (c): High Confidence in Approach → PROCEED
+
+**Conditions**:
+- Design is grounded in concrete codebase research with file:line references
+- All components have sufficient technical detail for implementation
+- Implementation strategy has clear phasing with test approach and validation
+- Edge cases, risks, and failure modes identified and addressed
+- No significant unknowns or unvalidated assumptions
+- Design satisfies all spec requirements AND serves business goals
+
+**Actions**:
+- Proceed to Stage 3 (Finalization)
+
+**Note**: Simple tasks may reach this outcome in one cycle. Complex tasks may take 2-4 cycles.
+
+### Stage 3: Finalization
+
+**Goal**: Complete the plan document and get user approval
+
+**Actions**:
+
+1. **Complete TL;DR section** (5-10 lines):
+   - What we're building and why
+   - Key technical approach
+   - Number of phases and overall strategy
+
+2. **Add Risk Management section**:
+   - Key risks with mitigations
+   - Phase-specific risk notes if applicable
+
+3. **Add Implementation Notes section** (empty template for `/_my_implement` to fill):
+   ```markdown
+   ## Implementation Notes
+   [TO BE FILLED DURING IMPLEMENTATION]
+
+   ### Phase 1 Completion
+   **Completed:** [Timestamp]
+   **Changes Made:** [What actually changed]
+   **Per-Phase Audit:**
+   - Completion Accuracy: [All items complete? Placeholders?]
+   - Deviations: [What changed from plan and why]
+   - Test Coverage: [What's tested, what needs manual verification]
+   **Issues:** [Problems and solutions]
    ```
-   Based on the spec and design, here's my implementation strategy:
 
-   **Phase Breakdown:**
+4. **Review complete document**:
+   - All spec requirements addressed
+   - Business goals served
+   - Technical clarity throughout
+   - Code references in file:line format
+   - Phasing is logical and de-risks early
+   - Test approach references spec acceptance criteria
 
-   **Phase 1: [Phase Name - usually test infrastructure or riskiest part]**
-   - Goal: [What this achieves]
-   - Why first: [De-risking rationale or dependency reason]
-   - Files: [List]
-   - Validates: [What we'll know works after this phase]
+5. **Present to user for approval**:
+   - Summarize the design approach and phasing strategy
+   - Highlight key decisions made (if any)
+   - Note what existing code is being reused
+   - **WAIT for approval** before suggesting next steps
 
-   **Phase 2: [Phase Name]**
-   - Goal: [What this achieves]
-   - Why now: [Ordering rationale]
-   - Files: [List]
-   - Validates: [What we'll know works]
+## Output Template
 
-   **Phase 3: [Phase Name]**
-   - Goal: [What this achieves]
-   - Why now: [Ordering rationale]
-   - Files: [List]
-   - Validates: [What we'll know works]
-
-   **Risks:**
-   - [Highest risk]: [Mitigation]
-   - [Second risk]: [Mitigation]
-
-   **Critical Assessment:**
-   - [Any feasibility concerns or challenges]
-
-   Does this phasing make sense? Should we adjust order or granularity?
-   ```
-
-3. **Wait for user approval**
-
-### Step 3: Write Plan Document
-
-For each approved phase, write:
-
-1. **Test stencil** (5-10 lines showing test-first approach)
-2. **Changes required** (reference design.md, add file:line specifics)
-3. **Validation steps** (how to verify this phase works)
-
-Write to `.project/active/{feature-name}/plan.md`:
+The final `plan.md` should follow this structure:
 
 ```markdown
-# Implementation Plan: [Feature Name]
+# Plan: [Feature Name]
 
 **Status:** Draft
+**Owner:** [Git Username]
 **Created:** [Date]
 **Last Updated:** [Date]
 
+---
+
+## TL;DR
+[5-10 lines: what we're building, key technical approach, number of phases]
+
+---
+
 ## Source Documents
 - **Spec:** `.project/active/{feature-name}/spec.md`
-- **Design:** `.project/active/{feature-name}/design.md` ← See here for component details, dependencies, architecture
+
+## Research Findings
+### Files Analyzed
+[List with brief descriptions and file:line references]
+### Reusable Patterns
+[Patterns found with file:line references]
+### Integration Points
+[How this connects to existing systems]
+
+## Design Decisions (if applicable)
+### Decision 1: [Topic]
+**Context:** [Why this decision matters]
+**Options Considered:** [2-3 options with trade-offs]
+**Chosen:** [Selected option]
+**Rationale:** [Why]
+
+## Technical Design
+### Architecture Overview
+[High-level components and relationships]
+
+### [Component 1]
+**Purpose:** [What it does]
+**Location:** [File path]
+**Key interfaces:** [Functions/classes with signatures]
+**Dependencies:** [What it uses]
+**Data flow:** [Input → processing → output]
+
+### Error Handling
+[Approach]
+
+---
 
 ## Implementation Strategy
 
-**Phasing Rationale:**
-[Brief explanation of phase ordering - why this sequence de-risks and builds incrementally]
+### Phasing Rationale
+[Why this sequence de-risks and builds incrementally]
 
-**Overall Validation Approach:**
-- Each phase starts with tests
+### Overall Validation Approach
+- Each phase starts with tests (where applicable)
 - Each phase has automated + manual validation
 - Continuous verification ensures no regressions
 
----
-
-## Phase 1: [Phase Name]
-
-### Goal
-[What this phase accomplishes and why it's first]
-
-### Test Stencil (Write This First)
+### Phase 1: [Name]
+#### Goal
+[What this accomplishes and why it's first]
+#### Test Approach
+Reference: spec.md acceptance criteria AC-1, AC-2
+```[language]
+# Test stencil — implement before code
+test "[specific behavior from AC-1]":
+    # Given [precondition]
+    # When [action]
+    # Then [expected result]
 ```
-# Test stencil for Phase 1 - implement this before the code
-# [Language-appropriate test structure]
-
-test "[specific behavior]":
-    # Setup
-    input_data = create_test_input()
-
-    # Execute
-    result = feature_module.main_function(input_data)
-
-    # Verify
-    assert result.status == 'success'
-    assert result.output == expected_value
-```
-
-### Changes Required
-
-**See `design.md` for:**
-- Component architecture → `design.md#proposed-design`
-- Function signatures → `design.md#component-1`
-- Dependencies → `design.md#component-1`
-- Error handling strategy → `design.md#component-1`
-
-**Specific file changes:**
-
-#### 1. Test File
-**File:** `tests/test_new_feature.ext` (NEW - write first per test-first approach)
-- [ ] Create test file
-- [ ] Implement test stencil above
-- [ ] Add tests for: [list 2-3 key scenarios]
-
-#### 2. Implementation File
-**File:** `src/new_feature.ext` (NEW)
-- [ ] Create file with structure from `design.md#component-1`
-- [ ] Implement main function (see `design.md#component-1` for signature)
-- [ ] Implement helper functions (see design)
-- [ ] Add error handling per `design.md#component-1`
-
-#### 3. Integration Point
-**File:** `src/existing.ext:45` (if modifying existing code)
-- [ ] Modify function per `design.md#integration-points`
-
-### Validation (How to Verify This Phase)
-
-**Automated:** (commands per CLAUDE.md)
-- [ ] Run tests → All pass
-- [ ] Run full test suite → No regressions
-- [ ] Run linting → Passes
-
-**Manual:**
-- [ ] Run: [command or action]
-- [ ] Verify: [Expected output/behavior]
-- [ ] Test error case: [Command] → Should see [expected error]
-
-**What We Know Works After This Phase:**
-[Specific functionality or integration point verified]
-
----
-
-## Phase 2: [Phase Name]
-
-### Goal
-[What this accomplishes and why now]
-
-### Test Stencil (Write This First)
-```
-test "[next behavior]":
-    # ...
-```
-
-### Changes Required
-**See `design.md` for:** [References to design sections]
-
-**Specific file changes:**
-- [ ] [File 1]: [Specific change with line references]
+#### Changes Required
+- [ ] [File 1]: [Specific change with file:line ref]
 - [ ] [File 2]: [Specific change]
-
-### Validation
+#### Validation
 **Automated:**
-- [ ] [Command] → [Expected result]
-
+- [ ] Tests pass
+- [ ] Code quality checks clean
 **Manual:**
-- [ ] [Action] → [Expected result]
+- [ ] [Verification step]
+**What We Know Works:** [Specific functionality verified]
 
-**What We Know Works After This Phase:**
-[Specific functionality verified]
-
----
-
-## Phase 3: [Phase Name]
-
-[Same structure: Goal, Test Stencil, Changes, Validation]
-
----
-
-## Environment Setup
-
-**See CLAUDE.md for full environment rules**
+### Phase 2: [Name]
+[Same structure]
 
 ---
 
 ## Risk Management
+[Risks and mitigations — can reference per-phase risks inline]
 
-**See `design.md#potential-risks` for detailed risk analysis**
-
-**Phase-Specific Mitigations:**
-- **Phase 1**: [Specific mitigation for this phase's risks]
-- **Phase 2**: [Specific mitigation]
+---
 
 ## Implementation Notes
-
-[TO BE FILLED DURING IMPLEMENTATION - Leave empty now]
+[TO BE FILLED DURING IMPLEMENTATION]
 
 ### Phase 1 Completion
 **Completed:** [Timestamp]
-**Actual Changes:** [What actually changed]
-**Issues:** [Problems encountered and solutions]
-**Deviations:** [How this differed from plan and why]
-
-### Phase 2 Completion
-[Same structure]
+**Changes Made:** [What actually changed]
+**Per-Phase Audit:**
+- Completion Accuracy: [All items complete? Placeholders?]
+- Deviations: [What changed from plan and why]
+- Test Coverage: [What's tested, what needs manual verification]
+**Issues:** [Problems and solutions]
 
 ---
 
@@ -256,113 +341,52 @@ test "[next behavior]":
 
 ## Guidelines
 
-### Core Principles
+### Critical Requirements
+- Read spec FULLY before starting, especially business goals and acceptance criteria
+- Use `Task` tool with `subagent_type=Explore` for complex codebase searches
+- Present alternatives when approach is uncertain
+- Get user approval on major design decisions
+- Include specific file:line references throughout
+- Never use placeholder values
 
-**1. Avoid Duplication**
-- DO NOT repeat details from design.md (component structure, dependencies, function signatures)
-- DO reference design.md sections extensively using markdown links
-- DO add phase-specific details not in design (ordering rationale, test stencils, validation)
+### Design Quality
+- Technically clear for developers unfamiliar with codebase
+- Explains interfaces, data flows, and WHY decisions were made
+- Documents alternatives considered
+- Specifies testing strategy and validation
 
-**2. De-Risk Early**
-- Tackle hardest/riskiest parts first when possible
-- Put risky integrations in early phases
-- Get to "Hello World" quickly to validate assumptions
-
-**3. Test-First**
-- Every phase starts with test stencil
-- Write tests before implementation
-- Tests define success criteria
-
-**4. Continuous Validation**
-- Every phase has automated + manual validation
-- Explicit "What We Know Works" after each phase
-- Each phase builds confidence incrementally
-
-**5. Small Batches**
-- Prefer 3-5 focused phases over 1-2 mega-phases
+### Planning Quality
+- De-risk early: tackle hardest/riskiest parts first when possible
+- Test-first: each phase starts with test approach
+- Small batches: prefer 3-5 focused phases over 1-2 mega-phases
 - Each phase should be completable in one session
-- Respect logical dependencies but keep phases small
+- "What We Know Works" after each phase builds confidence incrementally
+
+### Iterative Approach
+- **Adapt to complexity**: Simple tasks need less detail, complex tasks need more iteration
+- **Research thoroughly**: Don't guess — explore codebase and search for information
+- **Progressive refinement**: Add detail in multiple passes
+- **Minimize redundancy**: All design and plan content lives in one document
 
 ### Checkbox Requirements
 - File changes get checkboxes
 - Validation steps get checkboxes
-- Keep it minimal - checkboxes for actions, not details
-- Details live in design.md (reference it)
-
-### Phase Structure Template
-Each phase must have:
-1. **Goal** - What this accomplishes and why now
-2. **Test Stencil** - 5-10 line test to write first
-3. **Changes Required** - File changes with design.md references
-4. **Validation** - Automated + manual + "What We Know Works"
-
-### Quality Checklist
-Before presenting plan:
-- [ ] Phase ordering rationale explained
-- [ ] Each phase starts with test stencil
-- [ ] design.md referenced extensively (not duplicated)
-- [ ] Each phase has explicit validation
-- [ ] Risks addressed (or referenced to design.md)
-- [ ] User can understand the phasing strategy
+- Keep it minimal — checkboxes for actions, not details
 
 ### When to Get User Approval
-- After presenting phase strategy (Step 2)
+- After presenting design alternatives (Stage 2, Outcome a)
+- After finalizing the complete plan (Stage 3)
 - If plan scope seems too large (suggest breaking up)
-- If technical approach is unclear (do more research first)
 
-### Success Criteria
-A good plan:
-- Has clear phasing rationale (why this order)
-- De-risks early
-- Test-first approach throughout
-- Minimal duplication (references design.md)
-- Continuous validation defined
-- Can be executed phase-by-phase with confidence
-
----
-
-## Example Phase Structures
-
-### Example 1: New Feature with Risk
-```markdown
-Phase 1: Test Infrastructure + Riskiest Integration
-- Why first: Validates that core integration works
-- Test stencil for integration call
-- Changes: Test file, minimal integration code
-
-Phase 2: Core Functionality
-- Why now: Foundation proven, build main features
-- Test stencil for main function
-- Changes: Main logic implementation
-
-Phase 3: Polish & Edge Cases
-- Why last: Core works, now handle edge cases
-- Test stencils for error conditions
-- Changes: Error handling, validation
-```
-
-### Example 2: Modifying Existing Code
-```markdown
-Phase 1: Test Coverage for Existing Code
-- Why first: Ensure we don't break anything
-- Test stencil covering current behavior
-- Changes: Only test file
-
-Phase 2: New Functionality
-- Why now: Protected by tests
-- Test stencil for new behavior
-- Changes: Modify existing code + new tests
-
-Phase 3: Integration
-- Why last: Core change proven safe
-- Test stencil for integration points
-- Changes: Update callers/users
-```
+### Error Handling
+- If spec doesn't exist: STOP and ask user to create it (suggest `/_my_spec`)
+- If approach uncertain: Present options to user
+- If codebase integration unclear: Use Explore subagent
 
 ---
 
 **Related Commands:**
-- Before plan: `/_my_design`
+- Before plan: `/_my_spec` for requirements, `/_my_research` for exploration
 - After plan: `/_my_implement` to execute
 
-**Last Updated**: 2025-12-31
+**Last Updated**: 2026-02-25
